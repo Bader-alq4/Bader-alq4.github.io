@@ -40,9 +40,9 @@
       scale and doesn't build trust.
     </p>
     <p>
-      Club Analytics AI (the real one runs under a different, private name) is the app
-      that answers those questions instead. What's here is a public showcase copy, with
-      a club's real data swapped out for invented sample data so I could write about it
+      Club Analytics AI (it runs under a different, private name) is the app that
+      answers those questions instead. What's here is a public showcase copy, with the
+      club's own data swapped out for invented sample data so I could write about it
       and show screenshots without exposing anything that belongs to actual kids.
     </p>
   </div>
@@ -50,7 +50,7 @@
   <div class="blog-post-section">
     <h2>An Import You Can Run Twice</h2>
     <p>
-      The first real design decision I made was about the importer, before I'd even
+      The first design decision I made was about the importer, before I'd even
       built much of the dashboard. A volunteer-run club re-uploads the same export more
       than once, by accident or on purpose, so the importer had to be safe to run
       twice. Every registration is keyed
@@ -112,7 +112,7 @@
       makes it trustworthy is what happens after the model responds: before an
       answer is shown to anyone, code checks every
       number in it against what those four functions actually returned. If a number in
-      the answer doesn't trace back to a real function result, the whole answer is
+      the answer doesn't trace back to an actual function result, the whole answer is
       withheld rather than shown with a caveat. Each fact in a verified answer also shows
       where it came from and how current that data is, so nobody has to take the
       assistant's word for anything.
@@ -131,8 +131,8 @@
   <div class="blog-post-section">
     <h2>What I Took Away From This</h2>
     <p>
-      This one is software that real people at a real club open and rely on, and
-      that raises the stakes. A bug in a game is annoying. A bug in a retention
+      This one is software that people at an actual club open and rely on, which
+      raises the stakes. A bug in a game is annoying. A bug in a retention
       number could make a volunteer board make a worse decision about a program
       that affects actual kids, so I spent more time on tests, warnings, and
       showing "unknown" instead of guessing than on anything that would have made
@@ -143,8 +143,8 @@
       feature trustworthy rather than just functional. Restricting what the model can
       call is necessary but not sufficient, the verification step that checks its
       output against ground truth after the fact is what actually lets me put a feature
-      like this in front of people who are going to make real decisions based on what it
-      says.
+      like this in front of people who are going to make actual decisions based on
+      what it says.
     </p>
 
     <div class="blog-post-footer">
