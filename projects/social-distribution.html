@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Distribution | Bader Al Qasem</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <link rel="apple-touch-icon" href="../images/favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+  <nav class="project-nav">
+    <a href="../index.html">← Back to projects</a>
+  </nav>
+
+  <section class="project-hero" style="grid-template-columns: 1fr; max-width: 700px;">
+    <div class="project-hero-content">
+      <h1>Social Distribution</h1>
+      <p class="project-subtitle">
+        A federated social network in Django, where independent servers share posts, follows, and comments with each other
+      </p>
+    </div>
+  </section>
+
+  <section class="project-content">
+
+    <div class="project-section project-links">
+      <p>
+        <strong>Links</strong>
+        <a href="https://github.com/Bader-alq4/social-distribution" target="_blank">GitHub Repository</a>
+      </p>
+    </div>
+
+    <div class="project-section">
+      <h2>Overview</h2>
+      <p>
+        Social Distribution was a group project for CMPUT 404, built with five other
+        students: Aarman Dhal, Dylan Dissanayake, Samantha Anders, Tom Yang, and Aidan
+        Undheim. It's a social network where your posts, follows, and interactions
+        aren't locked to one server. Each server is its own node, and nodes talk to each
+        other over a shared, documented API, so following someone on another node works
+        the same way as following someone on your own.
+      </p>
+      <p>
+        The part that made this project interesting is that our node didn't only have
+        to work with itself. It had to interoperate with other groups' nodes in the
+        class, all built independently against the same spec. A bug in how we read or
+        sent an entry wasn't just our problem, it could break things for whoever was
+        following one of our authors from their own node.
+      </p>
+    </div>
+
+    <div class="project-section">
+      <h2>What I built</h2>
+      <ul class="feature-list">
+        <li>Entry CRUD: creating, editing, and deleting posts, including image entries, without losing the uploaded image on an edit</li>
+        <li>Visibility rules for entries (public, unlisted, friends-only, deleted) and making sure a deleted entry disappears from every API response and page, not just the UI</li>
+        <li>Federation for edited and deleted entries, so a change on our node resends correctly to every remote inbox that already had a copy</li>
+        <li>Entry recipient tracking, so later edits and deletes reach the same inboxes the original entry went to</li>
+        <li>Security hardening for the deployment: Django CSP against XSS and the Heroku security settings</li>
+        <li>A chunk of the Entries API documentation, written for the other groups federating with us</li>
+      </ul>
+    </div>
+
+    <div class="project-section">
+      <h2>How it works</h2>
+      <p>
+        Entries are pushed, not pulled. When an author posts something, our node sends
+        it straight to the inbox of every remote follower (or friend, for a
+        friends-only post) who's allowed to see it. Other nodes never have to ask us
+        for new posts, they just receive them.
+      </p>
+      <p>
+        Editing or deleting an entry works the same way. We keep a record of which
+        inboxes received a given entry, so an edit or a delete gets sent back to
+        exactly those same inboxes, nowhere more and nowhere less. A deleted entry
+        doesn't just vanish, it gets resent with its visibility flipped to
+        <code>DELETED</code> and its content stripped, so the receiving node knows to
+        hide it without ever having seen what it said.
+      </p>
+      <p>
+        Node-to-node requests use HTTP Basic Auth, with credentials configured per
+        peer and encrypted at rest. If a remote node is slow or unreachable, the
+        send is skipped quietly instead of blocking the author's request, and a
+        periodic <code>sync_federation</code> command catches up anything that was
+        missed.
+      </p>
+    </div>
+
+    <div class="project-section">
+      <h2>Tech used</h2>
+      <div class="tech-grid">
+        <div class="tech-category">
+          <h3>Backend</h3>
+          <ul>
+            <li>Django</li>
+            <li>Django REST Framework</li>
+          </ul>
+        </div>
+
+        <div class="tech-category">
+          <h3>API</h3>
+          <ul>
+            <li>RESTful, documented with OpenAPI / Swagger</li>
+            <li>HTTP Basic Auth for node-to-node requests</li>
+          </ul>
+        </div>
+
+        <div class="tech-category">
+          <h3>Security</h3>
+          <ul>
+            <li>Fernet-encrypted outbound credentials</li>
+            <li>Django CSP</li>
+          </ul>
+        </div>
+
+        <div class="tech-category">
+          <h3>Deployment</h3>
+          <ul>
+            <li>Heroku</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</body>
+</html>

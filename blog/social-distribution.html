@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building a Federated Social Network | Bader Al Qasem</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <link rel="apple-touch-icon" href="../images/favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+<nav class="project-nav">
+  <a href="../blog.html">← Back to blog</a>
+</nav>
+
+<section class="blog-post-hero" style="grid-template-columns: 1fr; max-width: 700px;">
+  <div class="blog-post-hero-content">
+    <h1>Building a Federated Social Network</h1>
+    <p class="blog-post-meta">
+      Django · REST APIs · Federation · Security
+    </p>
+  </div>
+</section>
+
+<section class="blog-post-content">
+
+  <div class="blog-post-section">
+    <h2>Why I Built This</h2>
+    <p>
+      Social Distribution was a group project for CMPUT 404, built with five other
+      students. The assignment was to build a social network where posts, follows,
+      and comments aren't locked to one server, the same way email works across
+      providers instead of everyone being on the same one.
+    </p>
+    <p>
+      What made it more interesting than a normal group project was who we had to
+      work with. Our server, our node, didn't just need to talk to itself. It had
+      to interoperate with other groups' nodes in the class, each one built
+      independently against the same written spec. Nobody else could see our code,
+      and we couldn't see theirs. The API documentation was the only contract
+      between us, which puts a very different kind of pressure on getting that
+      documentation right.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>Entries, and Who Gets to See Them</h2>
+    <p>
+      A post in this system is called an entry, and I ended up owning most of its
+      lifecycle: creating one, editing one, deleting one, and the rules around who
+      is allowed to see it.
+    </p>
+    <p>
+      Every entry has a visibility: public, unlisted, friends-only, or deleted.
+      Those aren't just UI labels, they're checked on every single request. A
+      follower sees public and unlisted entries in their stream, a friend
+      (someone who follows you and you follow back) also sees friends-only
+      entries, and a stranger sees almost nothing beyond a direct link to a public
+      or unlisted post. Unfollowing someone cuts off access immediately, because
+      nothing is cached, the check runs fresh every time.
+    </p>
+    <p>
+      Deleting an entry doesn't remove the row from the database. It flips
+      <code>visibility</code> to <code>DELETED</code>, which hides it from every
+      API response and page, including for the author and for an ordinary admin.
+      The only place it's still visible is directly in Django admin, which is
+      exactly where it should stay, a tombstone instead of a hole in the record.
+    </p>
+    <p>
+      One bug I had to fix along the way: editing an image entry was wiping out
+      its image data if you didn't also re-upload the image every time you saved.
+      Small thing, but exactly the kind of bug that looks fine in a quick manual
+      test and then quietly breaks for every real post with a picture on it.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>Federation Is a Push, Not a Pull</h2>
+    <p>
+      The federation model here is push-based. When someone creates a public or
+      friends-only entry, our node immediately sends it to the inbox of every
+      remote follower or friend who's allowed to see it. Other nodes never poll
+      us for new content, they just receive it as it happens.
+    </p>
+    <p>
+      My part of this was making edits and deletes behave the same way. The node
+      keeps a record, <code>EntryRecipient</code>, of exactly which inboxes
+      already received a given entry. When that entry gets edited, we resend the
+      updated version to that same list. When it gets deleted, we send a
+      notification with the content stripped out and the visibility flipped to
+      <code>DELETED</code>, so the other node knows to hide it without ever
+      having to be told what it said.
+    </p>
+    <p>
+      Because we don't control the other side, a lot of this had to be
+      defensive. A remote node that's slow or offline gets skipped quietly
+      instead of blocking the author's request, with a short timeout so a single
+      unreachable node can't hang things up. A periodic
+      <code>sync_federation</code> command exists specifically to catch up
+      anything that failed to send the first time, by replaying local entries to
+      their current audience.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>Locking Down the Deployment</h2>
+    <p>
+      Outside of entries, I also spent time hardening the parts of the app that
+      had nothing to do with features and everything to do with not getting
+      quietly broken into. Node-to-node credentials are encrypted at rest using
+      Fernet rather than stored as plain text, and I added Django's CSP
+      middleware to cut down on cross-site scripting risk. On top of that, I went
+      through the Django security settings needed for a safe Heroku deployment,
+      things like allowed hosts, HTTPS enforcement, and debug mode being off,
+      which are easy to forget about when you're focused on features.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>What I Took Away From This</h2>
+    <p>
+      Writing API documentation for people you'll never talk to changes how
+      carefully you write it. Every edge case I left vague in the Entries API
+      docs was a bug waiting to happen in someone else's implementation, not
+      mine. That pushed me to write out exact status codes, exact JSON shapes,
+      and small worked examples instead of describing things in general terms.
+    </p>
+    <p>
+      I also came out of this with a better instinct for what "done" means in a
+      distributed system. A feature isn't finished when it works on a happy path
+      against your own server, it's finished when it still behaves reasonably
+      against a server that's slow, offline, or interprets the spec slightly
+      differently than you expected.
+    </p>
+    <p>
+      And working in a team of six on one codebase, with pull requests landing
+      from everyone at once, made me a lot more comfortable with the less
+      glamorous parts of software: reviewing someone else's PR carefully, writing
+      tests that make your own intentions clear to teammates reading the code
+      later, and accepting that the simplest version of a feature is usually the
+      one that's easiest for six people to reason about at once.
+    </p>
+
+    <div class="blog-post-footer">
+      <a href="../blog.html">← Back to blog</a>
+      <a href="../projects/social-distribution.html">View project page</a>
+    </div>
+  </div>
+
+</section>
+
+</body>
+</html>
