@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building a 2D Game Engine From Scratch | Bader Al Qasem</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <link rel="apple-touch-icon" href="../images/favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+<nav class="project-nav">
+  <a href="../blog.html">← Back to blog</a>
+</nav>
+
+<section class="blog-post-hero">
+  <div class="blog-post-hero-content">
+    <h1>Building a 2D Game Engine From Scratch</h1>
+    <p class="blog-post-meta">
+      Game Engines · ECS Architecture · Rendering · C++
+    </p>
+  </div>
+  <div class="blog-post-hero-image">
+    <img src="../images/lost-relic-menu.png" alt="The Lost Relic title screen" />
+  </div>
+</section>
+
+<section class="blog-post-content">
+
+  <div class="blog-post-section">
+    <h2>Why I Built This</h2>
+    <p>
+      For my CMPUT 350 course, my teammate Aarman Dhal and I had to build a game that ran
+      on an engine we wrote ourselves, instead of dropping into Unity or Godot where most
+      of this is already solved for you. No scene graph, no built-in renderer, no physics,
+      no asset pipeline. We had to decide what all of that even meant before we could use
+      any of it.
+    </p>
+    <p>
+      We picked a 2D platformer, The Lost Relic: you explore a jungle temple, collect three
+      keys, and open a treasure chest to win. Simple on paper, but every piece of it, down
+      to how a sprite gets from a PNG file to a pixel on screen, was something we had to
+      design and build.
+    </p>
+    <p>
+      I ended up owning the rendering pipeline, the particle and hazard systems, and the
+      temple level itself, while Aarman built the scene stack, the menus, and the core
+      engine plumbing. This post is mostly about the half I worked on, and what building it
+      taught me about how engines are actually put together.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>Entities, Components, and Systems</h2>
+    <p>
+      The engine is built around an entity-component-system, which was new to me going in.
+      The idea is to separate what a thing <em>is</em> from what happens to it each frame:
+    </p>
+    <ul>
+      <li><strong>Entities</strong> are just IDs. A player, a key, a torch, a single ember
+        from a particle effect — they're all just numbers with components attached.</li>
+      <li><strong>Components</strong> are plain data. A <code>LocationComponent</code> holds
+        a position, a <code>SpriteComponent</code> holds which texture and layer to draw,
+        a <code>CollisionComponent</code> holds a hitbox. No behavior, just data.</li>
+      <li><strong>Systems</strong> are the logic. Each frame, a system like
+        <code>SpriteSystem</code> or <code>GravitySystem</code> loops over every entity that
+        has the components it cares about and updates them.</li>
+    </ul>
+    <p>
+      The payoff is that adding a new kind of object rarely means writing a new class. A
+      torch is an entity with a sprite, a light-colored tint, and an emitter component that
+      spawns embers. A key is an entity with a sprite, a glow shader, and a collectible
+      component. Nothing had to know about "torches" or "keys" as special cases, the systems
+      just react to whichever components are attached.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>A Stack of Scenes</h2>
+    <p>
+      The menu, the gameplay, the pause screen, and the victory screen are each their own
+      scene with their own entities, systems, and camera. They live on a stack: pause and
+      victory are pushed on top of gameplay as overlays rather than replacing it.
+    </p>
+    <p>
+      That mattered more than I expected once I started building the hazard and particle
+      systems on top of it. Pausing the game can't just stop drawing the gameplay scene,
+      because then the pause menu would be floating over a black screen. Instead, the
+      engine keeps running every visible scene from the bottom up each frame, but marks the
+      covered ones as paused so most of their systems skip updating while a handful
+      (like the one that keeps sprites on screen) still run. The game freezes in place
+      instead of disappearing.
+    </p>
+    <p>
+      Scene changes are also never applied mid-frame. Pushing or popping a scene just queues
+      the change, and the engine resolves pops before pushes at the very start of the next
+      frame. That one rule quietly prevents a whole category of bug where a system destroys
+      the scene it's currently running inside of.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>One Atlas, One Draw Call Per Layer</h2>
+    <p>
+      This is the part I spent the most time on. Early versions of the renderer just drew
+      each sprite with its own texture, which meant the GPU was constantly switching
+      textures between draw calls, one of the more wasteful things you can do in real-time
+      rendering.
+    </p>
+    <p>
+      The fix was a texture atlas: every sprite file the game uses gets copied once, at
+      startup, into a single 2048x2048 texture. Registering the same file and rectangle
+      twice just returns the same id instead of copying it again. From then on, every sprite
+      on screen is really just a rectangle of UV coordinates into one shared texture.
+    </p>
+    <p>
+      With everything on one texture, the sprite system can sort every visible sprite by
+      layer and shader, then build one <code>sf::VertexArray</code> per batch and draw it in
+      a single call. A busy frame with dozens of trees, particles, and hazards on screen
+      still costs only a handful of draw calls.
+    </p>
+    <h3>Parallax, almost for free</h3>
+    <p>
+      Once sprites carried a layer value, parallax backgrounds turned out to be a small
+      addition rather than a separate system. Lower layers move and scale less with the
+      camera than higher ones. The temple level uses four background layers, sky, far
+      trees, mid trees, and near trees, each just a different layer number, so the jungle
+      feels like it has depth without any extra code path for "background objects."
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>Shaders and Particles</h2>
+    <p>
+      Two small GLSL shaders do a lot of visual work for how little code they are. One
+      pulses a warm gold glow on keys and on the chest once it's opened, so the things you
+      actually need to find always read clearly against the busy jungle background. The
+      other flickers the torches so the temple doesn't feel static.
+    </p>
+    <p>
+      Particles use the same entity-component approach as everything else: an
+      <code>EmitterComponent</code> on a torch or a key spawns short-lived particle entities
+      on a timer, each with its own sprite, tint, and lifetime. Torches emit embers, keys
+      emit sparkles. There's no special-cased "particle system" separate from the rest of
+      the engine, it's just more entities with components, handled by the same sprite
+      pipeline as everything else.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>Keys, Checkpoints, and Raising the Stakes</h2>
+    <p>
+      The level design itself was mine, and I wanted the difficulty to ramp up without
+      relying on lives or a game-over screen. The temple has three sections, each ending in
+      a key. Every key is also a checkpoint: if a hazard or a set of spikes catches you
+      afterward, you're sent back to that key instead of all the way to the start.
+    </p>
+    <p>
+      The moving hazards speed up and turn progressively redder with each key collected, so
+      the tension climbs the further you get without ever punishing you by resetting your
+      progress. The treasure chest only opens once you're holding all three keys, and
+      opening it is the win condition. No health bar, no deaths, just a level that gets
+      gradually less forgiving.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>What I Took Away From This</h2>
+    <p>
+      Building the rendering pipeline by hand made the usual advice about draw calls and
+      texture atlases click in a way that just reading about it never did. It's one thing
+      to know that batching sprites matters, it's another to watch your own frame time
+      change once you actually do it.
+    </p>
+    <p>
+      Working on a shared engine with a teammate also changed how I thought about
+      interfaces. Aarman and I split the engine down the middle, so <code>EngineView</code>
+      and <code>SceneView</code> had to expose exactly enough for my systems to do their job
+      without either of us needing to understand the other's internals to make progress.
+      Designing that boundary well mattered as much as anything inside it.
+    </p>
+    <p>
+      And building the actual level reminded me that a lot of "game feel", the jump arc, the
+      wall hop, the dash, the way hazards escalate, comes down to a lot of small tuned
+      numbers rather than one clever system. None of it is complicated in isolation. Getting
+      it to feel right just takes iterating on it until it does.
+    </p>
+
+    <div class="blog-post-footer">
+      <a href="../blog.html">← Back to blog</a>
+      <a href="../projects/the-lost-relic.html">View project page</a>
+    </div>
+  </div>
+
+</section>
+
+</body>
+</html>

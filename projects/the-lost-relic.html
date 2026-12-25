@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Lost Relic | Bader Al Qasem</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <link rel="apple-touch-icon" href="../images/favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+  <nav class="project-nav">
+    <a href="../index.html">← Back to projects</a>
+  </nav>
+
+  <section class="project-hero">
+    <div class="project-hero-content">
+      <h1>The Lost Relic</h1>
+      <p class="project-subtitle">
+        A 2D jungle temple platformer, and the ECS game engine underneath it, built entirely from scratch in C++
+      </p>
+    </div>
+    <div class="project-hero-image">
+      <img src="/images/lost-relic-menu.png" alt="The Lost Relic title screen" />
+    </div>
+  </section>
+
+  <section class="project-content">
+
+    <div class="project-section project-links">
+      <p>
+        <strong>Links</strong>
+        <a href="https://github.com/Bader-alq4/the-lost-relic" target="_blank">GitHub Repository</a>
+      </p>
+    </div>
+
+    <div class="project-section">
+      <h2>Overview</h2>
+      <p>
+        The Lost Relic was my Project 3 for CMPUT 350, built with my teammate Aarman Dhal.
+        Instead of making a game inside something like Unity or Godot, we built the engine
+        underneath it ourselves first: our own entity-component-system, our own scene
+        management, and our own rendering pipeline, all on top of SFML for the raw window,
+        graphics, and audio calls.
+      </p>
+      <p>
+        On top of that engine we built an actual game: you explore a jungle temple looking
+        for a lost relic. The level is split into three sections, each ending in a key that
+        doubles as a checkpoint, and the treasure chest only opens once you're holding all
+        three.
+      </p>
+      <p>
+        We split the work roughly down the middle. Aarman built the scene stack, the menus,
+        and the core engine plumbing. I focused on the rendering pipeline, the particle and
+        hazard systems, and the temple level itself.
+      </p>
+    </div>
+
+    <div class="project-section">
+      <h2>What I built</h2>
+      <ul class="feature-list">
+        <li>The sprite rendering pipeline: a texture atlas and a batching system that sorts sprites by layer and shader</li>
+        <li>The particle system, used for torch embers and key sparkles</li>
+        <li>Moving hazards that speed up and turn redder as more keys are collected</li>
+        <li>The temple level itself, including its parallax background layers and map files</li>
+        <li>The key, checkpoint, and treasure chest systems that drive the win condition</li>
+      </ul>
+    </div>
+
+    <div class="project-section">
+      <h2>Playing through it</h2>
+      <p>
+        You start at the main menu, drop into the temple, and work your way through three
+        checkpoints guarded by spikes and moving hazards. Movement has a bit of depth to it:
+        a variable-height jump, wall hops, a wall jump, and a once-per-second dash. Pausing
+        drops you into an overlay scene that freezes the game underneath it instead of
+        unloading anything.
+      </p>
+
+      <div class="screenshot-grid screenshot-grid-large">
+        <div class="screenshot-item">
+          <img src="/images/lost-relic-menu.png" alt="The Lost Relic main menu" />
+        </div>
+        <div class="screenshot-item">
+          <img src="/images/lost-relic-gameplay.png" alt="Running through the jungle temple" />
+        </div>
+        <div class="screenshot-item">
+          <img src="/images/lost-relic-pause.png" alt="The pause screen" />
+        </div>
+      </div>
+    </div>
+
+    <div class="project-section">
+      <h2>Tech used</h2>
+      <div class="tech-grid">
+        <div class="tech-category">
+          <h3>Language</h3>
+          <ul>
+            <li>C++20</li>
+          </ul>
+        </div>
+
+        <div class="tech-category">
+          <h3>Engine</h3>
+          <ul>
+            <li>Custom entity-component-system, built from scratch</li>
+            <li>Scene stack with pausing and overlay scenes</li>
+            <li>Sprite atlas with batched, layer-sorted rendering</li>
+          </ul>
+        </div>
+
+        <div class="tech-category">
+          <h3>Graphics, audio, input</h3>
+          <ul>
+            <li>SFML 3</li>
+            <li>GLSL shaders for glow and flicker effects</li>
+          </ul>
+        </div>
+
+        <div class="tech-category">
+          <h3>Build</h3>
+          <ul>
+            <li>CMake</li>
+            <li>GitHub Actions CI</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</body>
+</html>
