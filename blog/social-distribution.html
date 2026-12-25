@@ -55,20 +55,19 @@
       is allowed to see it.
     </p>
     <p>
-      Every entry has a visibility: public, unlisted, friends-only, or deleted.
-      Those aren't just UI labels, they're checked on every single request. A
+      Every entry has a visibility: public, unlisted, friends-only, or deleted. A
       follower sees public and unlisted entries in their stream, a friend
       (someone who follows you and you follow back) also sees friends-only
       entries, and a stranger sees almost nothing beyond a direct link to a public
-      or unlisted post. Unfollowing someone cuts off access immediately, because
-      nothing is cached, the check runs fresh every time.
+      or unlisted post. The check runs fresh on every request, so unfollowing
+      someone cuts off access immediately.
     </p>
     <p>
-      Deleting an entry doesn't remove the row from the database. It flips
-      <code>visibility</code> to <code>DELETED</code>, which hides it from every
-      API response and page, including for the author and for an ordinary admin.
-      The only place it's still visible is directly in Django admin, which is
-      exactly where it should stay, a tombstone instead of a hole in the record.
+      Deleting an entry flips its <code>visibility</code> to <code>DELETED</code>
+      rather than removing the row, which hides it from every API response and page,
+      including for the author and for an ordinary admin. The only place it's still
+      visible is directly in Django admin, a tombstone that keeps the record intact
+      without exposing it anywhere else.
     </p>
     <p>
       One bug I had to fix along the way: editing an image entry was wiping out
@@ -125,16 +124,16 @@
     <p>
       Writing API documentation for people you'll never talk to changes how
       carefully you write it. Every edge case I left vague in the Entries API
-      docs was a bug waiting to happen in someone else's implementation, not
-      mine. That pushed me to write out exact status codes, exact JSON shapes,
-      and small worked examples instead of describing things in general terms.
+      docs was a bug waiting to happen in someone else's implementation. That
+      pushed me to write out exact status codes, exact JSON shapes, and small
+      worked examples rather than describing things in general terms.
     </p>
     <p>
       I also came out of this with a better instinct for what "done" means in a
-      distributed system. A feature isn't finished when it works on a happy path
-      against your own server, it's finished when it still behaves reasonably
-      against a server that's slow, offline, or interprets the spec slightly
-      differently than you expected.
+      distributed system: it means a feature keeps behaving reasonably against a
+      server that's slow, offline, or interprets the spec slightly differently
+      than you expected, on top of working against your own server in the first
+      place.
     </p>
     <p>
       And working in a team of six on one codebase, with pull requests landing

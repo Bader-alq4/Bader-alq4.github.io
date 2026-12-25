@@ -46,11 +46,10 @@
         the same way as following someone on your own.
       </p>
       <p>
-        The part that made this project interesting is that our node didn't only have
-        to work with itself. It had to interoperate with other groups' nodes in the
-        class, all built independently against the same spec. A bug in how we read or
-        sent an entry wasn't just our problem, it could break things for whoever was
-        following one of our authors from their own node.
+        The part that made this project interesting is that our node had to
+        interoperate with other groups' nodes in the class, all built independently
+        against the same spec. A bug in how we read or sent an entry could break
+        things for whoever was following one of our authors from their own node.
       </p>
     </div>
 
@@ -58,7 +57,7 @@
       <h2>What I built</h2>
       <ul class="feature-list">
         <li>Entry CRUD: creating, editing, and deleting posts, including image entries, without losing the uploaded image on an edit</li>
-        <li>Visibility rules for entries (public, unlisted, friends-only, deleted) and making sure a deleted entry disappears from every API response and page, not just the UI</li>
+        <li>Visibility rules for entries (public, unlisted, friends-only, deleted), enforced on every API endpoint so a deleted entry actually disappears everywhere</li>
         <li>Federation for edited and deleted entries, so a change on our node resends correctly to every remote inbox that already had a copy</li>
         <li>Entry recipient tracking, so later edits and deletes reach the same inboxes the original entry went to</li>
         <li>Security hardening for the deployment: Django CSP against XSS and the Heroku security settings</li>
@@ -69,18 +68,18 @@
     <div class="project-section">
       <h2>How it works</h2>
       <p>
-        Entries are pushed, not pulled. When an author posts something, our node sends
-        it straight to the inbox of every remote follower (or friend, for a
-        friends-only post) who's allowed to see it. Other nodes never have to ask us
-        for new posts, they just receive them.
+        When an author posts something, our node pushes it straight to the inbox of
+        every remote follower (or friend, for a friends-only post) who's allowed to
+        see it. Other nodes never have to ask us for new posts, they just receive them
+        as they happen.
       </p>
       <p>
         Editing or deleting an entry works the same way. We keep a record of which
         inboxes received a given entry, so an edit or a delete gets sent back to
-        exactly those same inboxes, nowhere more and nowhere less. A deleted entry
-        doesn't just vanish, it gets resent with its visibility flipped to
-        <code>DELETED</code> and its content stripped, so the receiving node knows to
-        hide it without ever having seen what it said.
+        exactly those same inboxes, nowhere more and nowhere less. Deleting an entry
+        resends it with its visibility flipped to <code>DELETED</code> and its content
+        stripped, so the receiving node knows to hide it without ever having seen what
+        it said.
       </p>
       <p>
         Node-to-node requests use HTTP Basic Auth, with credentials configured per

@@ -50,9 +50,10 @@
   <div class="blog-post-section">
     <h2>An Import You Can Run Twice</h2>
     <p>
-      The first real design decision was about the importer, not the dashboard. A
-      volunteer-run club re-uploads the same export more than once, by accident or on
-      purpose, so the importer had to be safe to run twice. Every registration is keyed
+      The first real design decision I made was about the importer, before I'd even
+      built much of the dashboard. A volunteer-run club re-uploads the same export more
+      than once, by accident or on purpose, so the importer had to be safe to run
+      twice. Every registration is keyed
       by its TeamSnap ID, so re-importing a file updates the same rows instead of
       creating duplicates. A season is chosen from a type and a year (Spring or Fall,
       plus the year) instead of a typed name, which quietly rules out an entire class of
@@ -85,10 +86,11 @@
       the club for a kid simply growing up. They're excluded from the calculation
       entirely, and the breakdown says so explicitly rather than folding them into a
       vague "didn't return" bucket. The same philosophy runs through the rest of the
-      app: a division with nobody enrolled in it shows as "didn't run," not a 0 that
-      looks the same as an actual zero-enrollment division. Anything that genuinely
-      isn't knowable yet, like next season's retention before next season exists, shows
-      as unknown instead of a number that happens to be zero. Every one of these
+      app: a division with nobody enrolled shows as "didn't run" rather than a plain
+      0, so it's never confused with a division that genuinely ran with zero
+      enrollment. Anything that genuinely isn't knowable yet, like next season's
+      retention before next season exists, shows as unknown rather than a zero that
+      happens to look the same. Every one of these
       breakdowns is tested to add back up to the enrolled total, because a dashboard
       that quietly drops people from one view to the next is worse than no dashboard at
       all.
@@ -106,8 +108,9 @@
       recommended actions, kept clearly separate from each other.
     </p>
     <p>
-      The part that actually makes it trustworthy isn't the prompt, it's what happens
-      after the model responds. Before an answer is shown to anyone, code checks every
+      The prompt and the restricted tool list only get you so far. What actually
+      makes it trustworthy is what happens after the model responds: before an
+      answer is shown to anyone, code checks every
       number in it against what those four functions actually returned. If a number in
       the answer doesn't trace back to a real function result, the whole answer is
       withheld rather than shown with a caveat. Each fact in a verified answer also shows
@@ -115,8 +118,8 @@
       assistant's word for anything.
     </p>
     <p>
-      On top of that, a question containing a player's name never reaches the model at
-      all, it's stopped on the server first. The assistant's own tools can't read names
+      On top of that, a question containing a player's name is stopped on the server
+      before it ever reaches the model. The assistant's own tools can't read names
       or birthdates in the first place, so even a clever prompt can't talk it into
       revealing something about an individual kid. Token use and estimated cost are
       logged per question too, with a daily limit per person, because "it costs money
@@ -128,13 +131,12 @@
   <div class="blog-post-section">
     <h2>What I Took Away From This</h2>
     <p>
-      This is the first project on this site that isn't a course assignment, it's a
-      piece of software real people at a real club open and rely on, which changes how
-      you build. A bug in a game is annoying. A bug in a retention number is the kind of
-      thing that could make a volunteer board make a worse decision about a program that
-      affects actual kids, so I spent more time on tests, warnings, and "show unknown
-      instead of guessing" than on anything that would have made the dashboard look more
-      impressive.
+      This one is software that real people at a real club open and rely on, and
+      that raises the stakes. A bug in a game is annoying. A bug in a retention
+      number could make a volunteer board make a worse decision about a program
+      that affects actual kids, so I spent more time on tests, warnings, and
+      showing "unknown" instead of guessing than on anything that would have made
+      the dashboard look more impressive.
     </p>
     <p>
       I also came away with a much more concrete sense of what it takes to make an LLM
