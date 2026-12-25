@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building Numbers a Club Can Actually Trust | Bader Al Qasem</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <link rel="apple-touch-icon" href="../images/favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+<nav class="project-nav">
+  <a href="../blog.html">← Back to blog</a>
+</nav>
+
+<section class="blog-post-hero">
+  <div class="blog-post-hero-content">
+    <h1>Building Numbers a Club Can Actually Trust</h1>
+    <p class="blog-post-meta">
+      FastAPI · PostgreSQL · React · LLM Tool Calling
+    </p>
+  </div>
+  <div class="blog-post-hero-image">
+    <img src="../images/club-analytics-dashboard.jpg" alt="Club Analytics AI dashboard" />
+  </div>
+</section>
+
+<section class="blog-post-content">
+
+  <div class="blog-post-section">
+    <h2>Why I Built This</h2>
+    <p>
+      I built and still maintain a registration platform for a youth sports club
+      (that's Next Up Hoops, a separate project on this site). Once registration was
+      handled, the next question from the club was obvious: okay, but how are we
+      actually doing? Is enrollment up or down from last year? Who's coming back next
+      season? The club's registration system exports CSVs and little else, so the
+      answer to all three questions was "open the spreadsheet and count," which doesn't
+      scale and doesn't build trust.
+    </p>
+    <p>
+      Club Analytics AI (the real one runs under a different, private name) is the app
+      that answers those questions instead. What's here is a public showcase copy, with
+      a club's real data swapped out for invented sample data so I could write about it
+      and show screenshots without exposing anything that belongs to actual kids.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>An Import You Can Run Twice</h2>
+    <p>
+      The first real design decision was about the importer, not the dashboard. A
+      volunteer-run club re-uploads the same export more than once, by accident or on
+      purpose, so the importer had to be safe to run twice. Every registration is keyed
+      by its TeamSnap ID, so re-importing a file updates the same rows instead of
+      creating duplicates. A season is chosen from a type and a year (Spring or Fall,
+      plus the year) instead of a typed name, which quietly rules out an entire class of
+      bug where "Spring 2026" and "spring 26" would otherwise be two different seasons.
+      Before anything is saved, the import page previews whether it's about to create a
+      new season or update an existing one, so nobody finds out which one happened only
+      after the fact.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>Matching a Player Across Seasons Without Guessing</h2>
+    <p>
+      Knowing who's "returning" means linking the same player across different CSV
+      exports that don't share an ID. I match on cleaned name plus birthdate, and
+      confident matches link automatically. The interesting design decision was what
+      happens when a match isn't confident, say, a birthdate that disagrees between two
+      files for what looks like the same kid. Instead of guessing, that case goes into a
+      small review queue for a human to confirm, and once confirmed, that decision is
+      never silently overwritten by some later import. I'd rather show "awaiting review"
+      for one player than quietly merge two different kids into one retention number.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>Honest Numbers Over Confident Ones</h2>
+    <p>
+      The retention rate was the number I was most careful with. A player who aged out
+      of the program didn't choose to leave, so counting them against retention punishes
+      the club for a kid simply growing up. They're excluded from the calculation
+      entirely, and the breakdown says so explicitly rather than folding them into a
+      vague "didn't return" bucket. The same philosophy runs through the rest of the
+      app: a division with nobody enrolled in it shows as "didn't run," not a 0 that
+      looks the same as an actual zero-enrollment division. Anything that genuinely
+      isn't knowable yet, like next season's retention before next season exists, shows
+      as unknown instead of a number that happens to be zero. Every one of these
+      breakdowns is tested to add back up to the enrolled total, because a dashboard
+      that quietly drops people from one view to the next is worse than no dashboard at
+      all.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>Letting an LLM Answer Questions Without Letting It Lie</h2>
+    <p>
+      The Ask tab is the part I spent the most time getting right, because it's also
+      the part with the most ways to go wrong. It answers plain-language questions like
+      "how did Fall 2026 compare with Fall 2025?" using OpenAI tool calling, but the
+      model is only allowed to call four read-only backend functions, and it has to
+      answer in a fixed shape: facts, possible explanations, limitations, and
+      recommended actions, kept clearly separate from each other.
+    </p>
+    <p>
+      The part that actually makes it trustworthy isn't the prompt, it's what happens
+      after the model responds. Before an answer is shown to anyone, code checks every
+      number in it against what those four functions actually returned. If a number in
+      the answer doesn't trace back to a real function result, the whole answer is
+      withheld rather than shown with a caveat. Each fact in a verified answer also shows
+      where it came from and how current that data is, so nobody has to take the
+      assistant's word for anything.
+    </p>
+    <p>
+      On top of that, a question containing a player's name never reaches the model at
+      all, it's stopped on the server first. The assistant's own tools can't read names
+      or birthdates in the first place, so even a clever prompt can't talk it into
+      revealing something about an individual kid. Token use and estimated cost are
+      logged per question too, with a daily limit per person, because "it costs money
+      per call" is a very different failure mode than "it might say something wrong,"
+      and I wanted both covered.
+    </p>
+  </div>
+
+  <div class="blog-post-section">
+    <h2>What I Took Away From This</h2>
+    <p>
+      This is the first project on this site that isn't a course assignment, it's a
+      piece of software real people at a real club open and rely on, which changes how
+      you build. A bug in a game is annoying. A bug in a retention number is the kind of
+      thing that could make a volunteer board make a worse decision about a program that
+      affects actual kids, so I spent more time on tests, warnings, and "show unknown
+      instead of guessing" than on anything that would have made the dashboard look more
+      impressive.
+    </p>
+    <p>
+      I also came away with a much more concrete sense of what it takes to make an LLM
+      feature trustworthy rather than just functional. Restricting what the model can
+      call is necessary but not sufficient, the verification step that checks its
+      output against ground truth after the fact is what actually lets me put a feature
+      like this in front of people who are going to make real decisions based on what it
+      says.
+    </p>
+
+    <div class="blog-post-footer">
+      <a href="../blog.html">← Back to blog</a>
+      <a href="../projects/club-analytics-ai.html">View project page</a>
+    </div>
+  </div>
+
+</section>
+
+</body>
+</html>

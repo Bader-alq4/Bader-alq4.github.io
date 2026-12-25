@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club Analytics AI | Bader Al Qasem</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <link rel="apple-touch-icon" href="../images/favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+  <nav class="project-nav">
+    <a href="../index.html">← Back to projects</a>
+  </nav>
+
+  <section class="project-hero">
+    <div class="project-hero-content">
+      <h1>Club Analytics AI</h1>
+      <p class="project-subtitle">
+        An enrollment and retention dashboard, with a question-answering assistant, built for a real youth sports club
+      </p>
+    </div>
+    <div class="project-hero-image">
+      <img src="/images/club-analytics-dashboard.jpg" alt="Club Analytics AI dashboard" />
+    </div>
+  </section>
+
+  <section class="project-content">
+
+    <div class="project-section project-links">
+      <p>
+        <strong>Links</strong>
+        <a href="https://github.com/Bader-alq4/club-analytics-ai" target="_blank">GitHub Repository</a>
+      </p>
+    </div>
+
+    <div class="project-section">
+      <h2>Overview</h2>
+      <p>
+        Club Analytics AI is a public showcase copy of a private project I built and
+        still maintain for a real youth sports club, the same club behind Next Up
+        Hoops. The real version runs on the club's actual registration data; this copy
+        swaps that out for invented sample data so I can show the project without
+        touching anything private.
+      </p>
+      <p>
+        The club runs registration through TeamSnap, which hands back CSV exports and
+        not much else. There was no easy way to see enrollment trends, compare a season
+        against the same season last year, or know who came back, who's new, and who
+        aged out. This app takes those CSV exports and turns them into a dashboard
+        leadership can actually trust, plus a tab where they can just ask a question in
+        plain language instead of digging through numbers themselves.
+      </p>
+    </div>
+
+    <div class="project-section">
+      <h2>What I built</h2>
+      <ul class="feature-list">
+        <li>A CSV importer that's safe to re-run: registrations are keyed by their TeamSnap ID, so importing the same file twice never duplicates anything, and anything the file leaves ambiguous gets flagged instead of silently guessed</li>
+        <li>An enrollment dashboard with a year-over-year comparison by division, including the biggest gains and drops and which divisions started or stopped running</li>
+        <li>Cross-season player matching by cleaned name and birthdate, automatic for confident matches, with a small review step for anything ambiguous, and a decision that's never overwritten once a human confirms it</li>
+        <li>A returning-players breakdown: new, returning, aged out, and did-not-re-register, with a retention rate that doesn't unfairly count players who simply aged out of the program</li>
+        <li>An "Ask" tab: a question-answering assistant restricted to four read-only backend functions, where every number in its answer is checked against what those functions actually returned before anything reaches the screen, and a guard that blocks any question containing a player's name before it's ever sent to the model</li>
+        <li>The privacy model end to end: names and birthdates live in exactly one restricted table, everything else runs on an anonymous ID, and the assistant's own tools can't read a name even if asked to</li>
+      </ul>
+    </div>
+
+    <div class="project-section">
+      <h2>A look at the dashboard</h2>
+      <p>
+        Screenshots below are from the sample data shipped in the public repo, not the
+        real club's numbers.
+      </p>
+      <div class="screenshot-grid screenshot-grid-large">
+        <div class="screenshot-item">
+          <img src="/images/club-analytics-dashboard.jpg" alt="Headline enrollment numbers for the latest season" />
+        </div>
+        <div class="screenshot-item">
+          <img src="/images/club-analytics-comparison.jpg" alt="Year-over-year division comparison" />
+        </div>
+        <div class="screenshot-item">
+          <img src="/images/club-analytics-returning.jpg" alt="Returning, aged out, and re-registered breakdown" />
+        </div>
+        <div class="screenshot-item">
+          <img src="/images/club-analytics-import.jpg" alt="An imported season, with its warnings" />
+        </div>
+        <div class="screenshot-item">
+          <img src="/images/club-analytics-ask-answer.jpg" alt="The assistant answering, with every number checked before it's shown" />
+        </div>
+        <div class="screenshot-item">
+          <img src="/images/club-analytics-ask-blocked.jpg" alt="A question containing a player's name, blocked before it reaches the model" />
+        </div>
+      </div>
+    </div>
+
+    <div class="project-section">
+      <h2>Tech used</h2>
+      <div class="tech-grid">
+        <div class="tech-category">
+          <h3>Backend</h3>
+          <ul>
+            <li>Python, FastAPI</li>
+            <li>PostgreSQL, Alembic migrations</li>
+            <li>pytest</li>
+          </ul>
+        </div>
+
+        <div class="tech-category">
+          <h3>Frontend</h3>
+          <ul>
+            <li>React, TypeScript, Vite</li>
+          </ul>
+        </div>
+
+        <div class="tech-category">
+          <h3>Auth</h3>
+          <ul>
+            <li>Invite-only Google OAuth</li>
+          </ul>
+        </div>
+
+        <div class="tech-category">
+          <h3>AI / CI</h3>
+          <ul>
+            <li>OpenAI tool calling, with answer verification</li>
+            <li>GitHub Actions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</body>
+</html>
